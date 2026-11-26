@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Send, CheckCircle, Loader2, Sparkles } from "lucide-react";
+import { Send, CheckCircle, Loader2, Sparkles, ChevronDown, Check } from "lucide-react";
 
 const INITIAL_FORM = {
   name: "",
@@ -13,10 +13,19 @@ const INITIAL_FORM = {
   website: "",
 };
 
+const INQUIRY_OPTIONS = [
+  { value: "Keynote Speaking", label: "Keynote Speaking / Panel" },
+  { value: "Brand Collaboration", label: "Brand Collaboration / Sponsorship" },
+  { value: "Media & Press", label: "Media Appearance / Documentary Interview" },
+  { value: "General Inquiry", label: "General Inquiry / Fan Message" },
+] as const;
+
 export default function Contact() {
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [status, setStatus] = useState<"idle" | "submitting" | "success">("idle");
   const [errorMessage, setErrorMessage] = useState("");
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
   const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -25,12 +34,39 @@ export default function Contact() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!dropdownOpen) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDropdownOpen(false);
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [dropdownOpen]);
+
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     if (errorMessage) setErrorMessage("");
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
+
+  const handleSelectSubject = (value: string) => {
+    if (errorMessage) setErrorMessage("");
+    setFormData((prev) => ({ ...prev, subject: value }));
+    setDropdownOpen(false);
+  };
+
+  const selectedLabel =
+    INQUIRY_OPTIONS.find((opt) => opt.value === formData.subject)?.label ?? "";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -74,7 +110,7 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="py-28 px-6 md:px-12 relative overflow-hidden">
+    <section id="contact" className="py-24 md:py-28 px-4 sm:px-6 md:px-12 relative overflow-hidden">
       {/* Lightweight Radial Glow */}
       <div
         aria-hidden="true"
@@ -92,7 +128,7 @@ export default function Contact() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.6 }}
-          className="glass-panel p-8 sm:p-12 md:p-16 rounded-3xl border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.8)] relative overflow-hidden"
+          className="glass-panel p-6 sm:p-12 md:p-16 rounded-3xl border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.8)] relative overflow-hidden"
         >
           {/* Decorative Corner Glow */}
           <div
@@ -107,7 +143,7 @@ export default function Contact() {
           />
 
           {/* Section Headers */}
-          <div className="text-center mb-12">
+          <div className="text-center mb-10 sm:mb-12">
             <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-mono uppercase tracking-widest text-[#4CC9F0] mb-4">
               <Sparkles className="w-3.5 h-3.5" />
               <span>{"// Direct Inquiries"}</span>
@@ -149,7 +185,7 @@ export default function Contact() {
           </AnimatePresence>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} noValidate className="space-y-6">
             {/* Honeypot anti-spam field */}
             <input
               type="text"
@@ -212,34 +248,71 @@ export default function Contact() {
                 />
               </div>
 
-              {/* Subject */}
-              <div>
+              {/* Custom Styled Subject Dropdown */}
+              <div ref={dropdownRef} className="relative">
                 <label className="block text-xs font-mono uppercase tracking-wider text-[#B5B5B5] mb-2 font-semibold">
                   Inquiry Type *
                 </label>
-                <select
-                  name="subject"
-                  value={formData.subject}
-                  onChange={handleChange}
-                  required
-                  className="w-full px-5 py-4 bg-[#111111] border border-white/10 rounded-2xl text-white focus:outline-none focus:border-[#E63946] focus:ring-1 focus:ring-[#E63946] transition-all cursor-pointer"
+                <button
+                  type="button"
+                  onClick={() => setDropdownOpen((o) => !o)}
+                  aria-haspopup="listbox"
+                  aria-expanded={dropdownOpen}
+                  className={`w-full px-5 py-4 bg-[#111111] border rounded-2xl text-left flex items-center justify-between gap-3 transition-all focus:outline-none ${
+                    dropdownOpen
+                      ? "border-[#E63946] ring-1 ring-[#E63946]"
+                      : "border-white/10 hover:border-white/25"
+                  }`}
                 >
-                  <option value="" disabled className="bg-[#111111] text-[#808080]">
-                    Select subject...
-                  </option>
-                  <option value="Keynote Speaking" className="bg-[#111111]">
-                    Keynote Speaking / Panel
-                  </option>
-                  <option value="Brand Collaboration" className="bg-[#111111]">
-                    Brand Collaboration / Sponsorship
-                  </option>
-                  <option value="Media & Press" className="bg-[#111111]">
-                    Media Appearance / Documentary Interview
-                  </option>
-                  <option value="General Inquiry" className="bg-[#111111]">
-                    General Inquiry / Fan Message
-                  </option>
-                </select>
+                  <span
+                    className={`truncate text-sm sm:text-base ${
+                      selectedLabel ? "text-white" : "text-[#808080]"
+                    }`}
+                  >
+                    {selectedLabel || "Select subject..."}
+                  </span>
+                  <ChevronDown
+                    className={`w-4 h-4 text-[#808080] shrink-0 transition-transform duration-200 ${
+                      dropdownOpen ? "rotate-180 text-[#E63946]" : ""
+                    }`}
+                  />
+                </button>
+
+                <AnimatePresence>
+                  {dropdownOpen && (
+                    <motion.ul
+                      role="listbox"
+                      aria-label="Inquiry Type"
+                      initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                      transition={{ duration: 0.16, ease: "easeOut" }}
+                      className="absolute left-0 right-0 mt-2 z-30 bg-[#141417]/95 backdrop-blur-xl border border-white/15 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.9)] overflow-hidden py-1.5"
+                    >
+                      {INQUIRY_OPTIONS.map((option) => {
+                        const isSelected = formData.subject === option.value;
+                        return (
+                          <li key={option.value} role="option" aria-selected={isSelected}>
+                            <button
+                              type="button"
+                              onClick={() => handleSelectSubject(option.value)}
+                              className={`w-full px-4 py-3 text-left text-sm flex items-center justify-between gap-3 transition-colors ${
+                                isSelected
+                                  ? "bg-[#E63946]/15 text-white font-medium"
+                                  : "text-[#B5B5B5] hover:bg-white/5 hover:text-white"
+                              }`}
+                            >
+                              <span className="leading-snug">{option.label}</span>
+                              {isSelected && (
+                                <Check className="w-4 h-4 text-[#E63946] shrink-0" />
+                              )}
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </motion.ul>
+                  )}
+                </AnimatePresence>
               </div>
             </div>
 
