@@ -4,7 +4,7 @@ import { decrypt } from "./src/lib/auth";
 const ADMIN_PATHS = ["/admin"];
 const LOGIN_PATH = "/loginadmin";
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isAdminPath = ADMIN_PATHS.some(
     (p) => pathname === p || pathname.startsWith(p + "/")

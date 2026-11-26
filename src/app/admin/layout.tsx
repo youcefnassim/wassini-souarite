@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import { getSession } from "../../lib/auth";
 import AdminSidebar from "./components/AdminSidebar";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "Admin Dashboard – americanadz",
   robots: { index: false, follow: false },

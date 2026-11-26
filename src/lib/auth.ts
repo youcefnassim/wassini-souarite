@@ -1,25 +1,56 @@
 import { SignJWT, jwtVerify, type JWTPayload } from "jose";
 import { cookies } from "next/headers";
 import { promises as fs } from "fs";
+import os from "os";
 import path from "path";
 import crypto from "crypto";
+import { kvGet, kvSet, isRedisConfigured } from "./kv";
 
-const DATA_DIR = path.join(process.cwd(), "data");
-const SECRET_FILE = path.join(DATA_DIR, ".jwt-secret");
+const KV_JWT_SECRET = "americanadz:jwt_secret";
 
 let cachedKey: Uint8Array | null = null;
+
+export function isJwtSecretConfigured(): boolean {
+  return Boolean(process.env.JWT_SECRET && process.env.JWT_SECRET.trim().length >= 16);
+}
+
+function getSecretFilePath(): string {
+  if (process.env.VERCEL) {
+    return path.join(os.tmpdir(), "americanadz-jwt-secret");
+  }
+  return path.join(process.cwd(), "data", ".jwt-secret");
+}
 
 async function getSigningKey(): Promise<Uint8Array> {
   if (cachedKey) return cachedKey;
 
-  if (process.env.JWT_SECRET && process.env.JWT_SECRET.length >= 16) {
-    cachedKey = new TextEncoder().encode(process.env.JWT_SECRET);
+  const envSecret = process.env.JWT_SECRET?.trim();
+  if (envSecret && envSecret.length >= 16) {
+    cachedKey = new TextEncoder().encode(envSecret);
     return cachedKey;
   }
 
-  // Generate & persist a local cryptographic secret if JWT_SECRET is not configured
+  // If Redis/KV is connected on Vercel, persist & share one cryptographic secret across instances
+  if (isRedisConfigured()) {
+    try {
+      const existing = await kvGet<string>(KV_JWT_SECRET);
+      if (typeof existing === "string" && existing.trim().length >= 32) {
+        cachedKey = new TextEncoder().encode(existing.trim());
+        return cachedKey;
+      }
+      const generated = crypto.randomBytes(48).toString("hex");
+      await kvSet(KV_JWT_SECRET, generated);
+      cachedKey = new TextEncoder().encode(generated);
+      return cachedKey;
+    } catch (err) {
+      console.warn("Failed to read/persist JWT secret in Redis/KV:", err);
+    }
+  }
+
+  // Local dev or Vercel /tmp fallback
+  const secretFile = getSecretFilePath();
   try {
-    const existing = await fs.readFile(SECRET_FILE, "utf-8");
+    const existing = await fs.readFile(secretFile, "utf-8");
     if (existing.trim().length >= 32) {
       cachedKey = new TextEncoder().encode(existing.trim());
       return cachedKey;
@@ -28,9 +59,13 @@ async function getSigningKey(): Promise<Uint8Array> {
     // Secret file doesn't exist yet
   }
 
-  await fs.mkdir(DATA_DIR, { recursive: true });
   const generated = crypto.randomBytes(48).toString("hex");
-  await fs.writeFile(SECRET_FILE, generated, { mode: 0o600 });
+  try {
+    await fs.mkdir(path.dirname(secretFile), { recursive: true });
+    await fs.writeFile(secretFile, generated, { mode: 0o600 });
+  } catch (err) {
+    console.warn("Could not write local JWT secret file:", err);
+  }
   cachedKey = new TextEncoder().encode(generated);
   return cachedKey;
 }

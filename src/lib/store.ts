@@ -1,22 +1,74 @@
+/**
+ * Unified data store.
+ *
+ * Storage backends (selected automatically):
+ *  1. Upstash Redis / Vercel KV REST API (recommended for Vercel production)
+ *     Requires UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN
+ *     or KV_REST_API_URL + KV_REST_API_TOKEN.
+ *  2. Local JSON files in `<project>/data/` when running locally.
+ *  3. Ephemeral `/tmp/americanadz-data` fallback if deployed on Vercel
+ *     before Redis/KV is connected (prevents read-only `/var/task` crashes).
+ */
+
 import { promises as fs } from "fs";
+import os from "os";
 import path from "path";
 import crypto from "crypto";
 import bcrypt from "bcryptjs";
+import { kvGet, kvSet, isRedisConfigured } from "./kv";
 import { VideoItem, VideoCategory } from "../types";
 
-const DATA_DIR = path.join(process.cwd(), "data");
-const DOCUMENTS_FILE = path.join(DATA_DIR, "documents.json");
-const ADMIN_FILE = path.join(DATA_DIR, "admin.json");
+export type StorageMode = "redis" | "local-fs" | "ephemeral-tmp";
 
-interface AdminRecord {
-  username: string;
-  passwordHash: string;
-  updatedAt: string;
+export function getStorageMode(): StorageMode {
+  if (isRedisConfigured()) return "redis";
+  if (process.env.VERCEL) return "ephemeral-tmp";
+  return "local-fs";
 }
 
-// Simple in-process write mutex to avoid concurrent JSON corruption
+function getLocalDataDir(): string {
+  if (process.env.VERCEL) {
+    return path.join(os.tmpdir(), "americanadz-data");
+  }
+  return path.join(process.cwd(), "data");
+}
+
+const KV_DOCS = "americanadz:documents";
+const KV_ADMIN = "americanadz:admin";
+
+function docsFilePath() {
+  return path.join(getLocalDataDir(), "documents.json");
+}
+
+function adminFilePath() {
+  return path.join(getLocalDataDir(), "admin.json");
+}
+
+async function fsGet<T>(file: string): Promise<T | null> {
+  try {
+    const raw = await fs.readFile(file, "utf-8");
+    return JSON.parse(raw) as T;
+  } catch {
+    return null;
+  }
+}
+
+async function fsSet(file: string, value: unknown, mode?: number): Promise<void> {
+  const dir = path.dirname(file);
+  await fs.mkdir(dir, { recursive: true });
+  const tmpFile = `${file}.${crypto.randomUUID()}.tmp`;
+  await fs.writeFile(
+    tmpFile,
+    JSON.stringify(value, null, 2),
+    mode ? { encoding: "utf-8", mode } : "utf-8"
+  );
+  await fs.rename(tmpFile, file);
+}
+
+// In-process write mutex for local JSON files (Redis SET is atomic per request)
 let writeQueue: Promise<unknown> = Promise.resolve();
 function serialized<T>(task: () => Promise<T>): Promise<T> {
+  if (isRedisConfigured()) return task();
   const next = writeQueue.then(task, task);
   writeQueue = next.then(
     () => undefined,
@@ -25,27 +77,39 @@ function serialized<T>(task: () => Promise<T>): Promise<T> {
   return next;
 }
 
-async function ensureDataDir() {
-  await fs.mkdir(DATA_DIR, { recursive: true });
+interface AdminRecord {
+  username: string;
+  passwordHash: string;
+  updatedAt: string;
+  source?: "default" | "env" | "custom";
+  envFingerprint?: string;
 }
 
+// ═════════════════════════════════════════════════════════════════════════════
+// Documents
+// ═════════════════════════════════════════════════════════════════════════════
+
 export async function getDocuments(): Promise<VideoItem[]> {
-  try {
-    const raw = await fs.readFile(DOCUMENTS_FILE, "utf-8");
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as VideoItem[]) : [];
-  } catch {
-    await ensureDataDir();
-    await fs.writeFile(DOCUMENTS_FILE, "[]", "utf-8");
-    return [];
+  if (isRedisConfigured()) {
+    try {
+      const data = await kvGet<VideoItem[]>(KV_DOCS);
+      return Array.isArray(data) ? data : [];
+    } catch (err) {
+      console.error("Failed to read documents from Redis/KV:", err);
+      return [];
+    }
   }
+
+  const data = await fsGet<VideoItem[]>(docsFilePath());
+  return Array.isArray(data) ? data : [];
 }
 
 async function saveDocuments(items: VideoItem[]): Promise<void> {
-  await ensureDataDir();
-  const tmpFile = `${DOCUMENTS_FILE}.${crypto.randomUUID()}.tmp`;
-  await fs.writeFile(tmpFile, JSON.stringify(items, null, 2), "utf-8");
-  await fs.rename(tmpFile, DOCUMENTS_FILE);
+  if (isRedisConfigured()) {
+    await kvSet(KV_DOCS, items);
+    return;
+  }
+  await fsSet(docsFilePath(), items);
 }
 
 export interface DocumentInput {
@@ -124,26 +188,63 @@ export async function deleteDocument(id: string): Promise<boolean> {
   });
 }
 
+// ═════════════════════════════════════════════════════════════════════════════
+// Admin credentials
+// ═════════════════════════════════════════════════════════════════════════════
+
+function computeEnvFingerprint(username: string, password: string): string {
+  return crypto
+    .createHash("sha256")
+    .update(`${username}\0${password}`)
+    .digest("hex");
+}
+
 async function getOrCreateAdminRecord(): Promise<AdminRecord> {
-  try {
-    const raw = await fs.readFile(ADMIN_FILE, "utf-8");
-    const parsed = JSON.parse(raw) as AdminRecord;
-    if (parsed.username && parsed.passwordHash) return parsed;
-  } catch {
-    // Initialize default admin account on first access
+  const hasEnvOverrides = Boolean(
+    process.env.ADMIN_USERNAME?.trim() || process.env.ADMIN_PASSWORD?.trim()
+  );
+  const envUsername = process.env.ADMIN_USERNAME?.trim() || "admin";
+  const envPassword = process.env.ADMIN_PASSWORD?.trim() || "Admin@2026!";
+  const envFingerprint = computeEnvFingerprint(envUsername, envPassword);
+
+  let record: AdminRecord | null = null;
+  if (isRedisConfigured()) {
+    record = await kvGet<AdminRecord>(KV_ADMIN);
+  } else {
+    record = await fsGet<AdminRecord>(adminFilePath());
   }
 
-  await ensureDataDir();
-  const initialUsername = process.env.ADMIN_USERNAME?.trim() || "admin";
-  const initialPassword = process.env.ADMIN_PASSWORD?.trim() || "Admin@2026!";
-  const passwordHash = await bcrypt.hash(initialPassword, 12);
-  const record: AdminRecord = {
-    username: initialUsername,
+  // Respect user-changed passwords unless env wasn't set and never customized.
+  // If admin was initialized from defaults/env and env vars changed later, sync automatically.
+  if (
+    record?.username &&
+    record?.passwordHash &&
+    (record.source === "custom" || record.envFingerprint === envFingerprint)
+  ) {
+    return record;
+  }
+
+  const passwordHash = await bcrypt.hash(envPassword, 12);
+  const newRecord: AdminRecord = {
+    username: envUsername,
     passwordHash,
     updatedAt: new Date().toISOString(),
+    source: hasEnvOverrides ? "env" : "default",
+    envFingerprint,
   };
-  await fs.writeFile(ADMIN_FILE, JSON.stringify(record, null, 2), { mode: 0o600 });
-  return record;
+
+  try {
+    if (isRedisConfigured()) {
+      await kvSet(KV_ADMIN, newRecord);
+    } else {
+      await fsSet(adminFilePath(), newRecord, 0o600);
+    }
+  } catch (err) {
+    // Non-fatal fallback: keep login functional even if disk is unexpectedly read-only
+    console.warn("Could not persist initial admin record:", err);
+  }
+
+  return newRecord;
 }
 
 export async function verifyAdminCredentials(
@@ -152,7 +253,6 @@ export async function verifyAdminCredentials(
 ): Promise<boolean> {
   const admin = await getOrCreateAdminRecord();
   const validUser = admin.username === username.trim();
-  // Always run bcrypt.compare to keep timing consistent
   const validPass = await bcrypt.compare(password, admin.passwordHash);
   return validUser && validPass;
 }
@@ -179,10 +279,14 @@ export async function changeAdminPassword(
       username: admin.username,
       passwordHash: await bcrypt.hash(newPassword, 12),
       updatedAt: new Date().toISOString(),
+      source: "custom",
     };
-    await ensureDataDir();
-    await fs.writeFile(ADMIN_FILE, JSON.stringify(updated, null, 2), { mode: 0o600 });
+
+    if (isRedisConfigured()) {
+      await kvSet(KV_ADMIN, updated);
+    } else {
+      await fsSet(adminFilePath(), updated, 0o600);
+    }
     return { ok: true };
   });
 }
-
