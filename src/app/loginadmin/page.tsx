@@ -1,13 +1,19 @@
 "use client";
 
 import React, { useState, useRef, FormEvent } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Eye, EyeOff, Loader2, ShieldCheck } from "lucide-react";
 
+function getSafeRedirectPath(raw: string | null): string {
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) {
+    return "/admin";
+  }
+  return raw;
+}
+
 export default function LoginAdminPage() {
-  const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectTo = searchParams.get("from") ?? "/admin";
+  const redirectTo = getSafeRedirectPath(searchParams.get("from"));
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -30,18 +36,19 @@ export default function LoginAdminPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username: username.trim(), password }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setError(data.error ?? "Login failed.");
         setPassword("");
+        setLoading(false);
         usernameRef.current?.focus();
       } else {
-        router.push(redirectTo);
-        router.refresh();
+        // Full browser navigation ensures the new HttpOnly session cookie is sent
+        // cleanly without hitting stale Next.js Client Router redirect caches.
+        window.location.assign(redirectTo);
       }
     } catch {
       setError("Network error – please try again.");
-    } finally {
       setLoading(false);
     }
   };

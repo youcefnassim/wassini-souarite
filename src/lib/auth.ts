@@ -1,7 +1,6 @@
 import { SignJWT, jwtVerify, type JWTPayload } from "jose";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { promises as fs } from "fs";
-import os from "os";
 import path from "path";
 import crypto from "crypto";
 import { kvGet, kvSet, isRedisConfigured } from "./kv";
@@ -14,10 +13,7 @@ export function isJwtSecretConfigured(): boolean {
   return Boolean(process.env.JWT_SECRET && process.env.JWT_SECRET.trim().length >= 16);
 }
 
-function getSecretFilePath(): string {
-  if (process.env.VERCEL) {
-    return path.join(os.tmpdir(), "americanadz-jwt-secret");
-  }
+function getLocalSecretFilePath(): string {
   return path.join(process.cwd(), "data", ".jwt-secret");
 }
 
@@ -38,7 +34,9 @@ async function getSigningKey(): Promise<Uint8Array> {
         cachedKey = new TextEncoder().encode(existing.trim());
         return cachedKey;
       }
-      const generated = crypto.randomBytes(48).toString("hex");
+      const generated =
+        process.env.INTERNAL_BUILD_JWT_SECRET?.trim() ||
+        crypto.randomBytes(48).toString("hex");
       await kvSet(KV_JWT_SECRET, generated);
       cachedKey = new TextEncoder().encode(generated);
       return cachedKey;
@@ -47,8 +45,16 @@ async function getSigningKey(): Promise<Uint8Array> {
     }
   }
 
-  // Local dev or Vercel /tmp fallback
-  const secretFile = getSecretFilePath();
+  // In Vercel serverless without Redis/KV, every function + proxy.ts MUST share the
+  // exact same key — never use per-container random keys in /tmp or login will bounce.
+  const buildFallback = process.env.INTERNAL_BUILD_JWT_SECRET?.trim();
+  if (process.env.VERCEL && buildFallback && buildFallback.length >= 32) {
+    cachedKey = new TextEncoder().encode(buildFallback);
+    return cachedKey;
+  }
+
+  // Local dev: persist in data/.jwt-secret so sessions survive dev server reloads
+  const secretFile = getLocalSecretFilePath();
   try {
     const existing = await fs.readFile(secretFile, "utf-8");
     if (existing.trim().length >= 32) {
@@ -59,7 +65,9 @@ async function getSigningKey(): Promise<Uint8Array> {
     // Secret file doesn't exist yet
   }
 
-  const generated = crypto.randomBytes(48).toString("hex");
+  const generated = buildFallback && buildFallback.length >= 32
+    ? buildFallback
+    : crypto.randomBytes(48).toString("hex");
   try {
     await fs.mkdir(path.dirname(secretFile), { recursive: true });
     await fs.writeFile(secretFile, generated, { mode: 0o600 });
@@ -92,25 +100,41 @@ export async function decrypt(input: string): Promise<AdminSessionPayload> {
   return payload;
 }
 
+async function isSecureRequest(): Promise<boolean> {
+  try {
+    const headerStore = await headers();
+    const forwardedProto = headerStore.get("x-forwarded-proto");
+    if (forwardedProto) {
+      return forwardedProto.split(",")[0].trim().toLowerCase() === "https";
+    }
+  } catch {
+    // Fallback below
+  }
+  return Boolean(process.env.VERCEL);
+}
+
 export async function setAdminSession(username: string) {
   const expires = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24h
   const session = await encrypt({ username, expires: expires.toISOString() });
+  const secure = await isSecureRequest();
 
   const cookieStore = await cookies();
   cookieStore.set("session", session, {
     expires,
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure,
     sameSite: "lax",
     path: "/",
   });
 }
 
 export async function logout() {
+  const secure = await isSecureRequest();
   const cookieStore = await cookies();
   cookieStore.set("session", "", {
     expires: new Date(0),
     httpOnly: true,
+    secure,
     sameSite: "lax",
     path: "/",
   });

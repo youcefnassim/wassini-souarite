@@ -33,16 +33,24 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const valid = await verifyAdminCredentials(username, password);
-  if (!valid) {
-    loginLimiter.hit(ip);
+  try {
+    const valid = await verifyAdminCredentials(username, password);
+    if (!valid) {
+      loginLimiter.hit(ip);
+      return NextResponse.json(
+        { error: "Invalid username or password." },
+        { status: 401 }
+      );
+    }
+
+    loginLimiter.reset(ip);
+    await setAdminSession(username);
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    console.error("Admin login error:", err);
     return NextResponse.json(
-      { error: "Invalid username or password." },
-      { status: 401 }
+      { error: "Server authentication error. Please try again." },
+      { status: 500 }
     );
   }
-
-  loginLimiter.reset(ip);
-  await setAdminSession(username);
-  return NextResponse.json({ ok: true });
 }
