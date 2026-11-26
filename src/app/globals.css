@@ -1,0 +1,103 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-main: #070707;
+    --bg-surface: #111111;
+    --bg-elevated: #1B1B1B;
+    --primary: #E63946;
+    --secondary: #4CC9F0;
+  }
+
+  * {
+    box-sizing: border-box;
+    padding: 0;
+    margin: 0;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    color: #FFFFFF;
+    font-family: var(--font-inter), sans-serif;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: #E63946;
+    color: #ffffff;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #070707;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #262626;
+  border-radius: 4px;
+  border: 2px solid #070707;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #E63946;
+}
+
+/* Glassmorphism Utilities */
+.glass-panel {
+  background: rgba(20, 20, 20, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-nav {
+  background: rgba(7, 7, 7, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Cards avoid expensive per-card backdrop-filter so scrolling stays 60fps+ */
+.glass-card {
+  background: linear-gradient(135deg, rgba(27, 27, 27, 0.92) 0%, rgba(17, 17, 17, 0.96) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-card:hover {
+  border-color: rgba(230, 57, 70, 0.4);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.8), 0 0 20px -5px rgba(230, 57, 70, 0.3);
+}
+
+.glass-card-blue:hover {
+  border-color: rgba(76, 201, 240, 0.4);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.8), 0 0 20px -5px rgba(76, 201, 240, 0.3);
+}
+
+/* Cinematic Typography and Glows */
+.text-glow-red {
+  text-shadow: 0 0 20px rgba(230, 57, 70, 0.5);
+}
+
+.text-glow-blue {
+  text-shadow: 0 0 20px rgba(76, 201, 240, 0.5);
+}
+
+.bg-radial-gradient {
+  background: radial-gradient(circle at center, rgba(230, 57, 70, 0.15) 0%, rgba(7, 7, 7, 0) 70%);
+}
+
+.bg-radial-blue {
+  background: radial-gradient(circle at center, rgba(76, 201, 240, 0.12) 0%, rgba(7, 7, 7, 0) 70%);
+}

@@ -1,0 +1,77 @@
+import { getDocuments } from "../../lib/store";
+import { Film, ExternalLink } from "lucide-react";
+import Link from "next/link";
+
+export default async function AdminDashboardPage() {
+  const docs = await getDocuments();
+  const featured = docs.filter((d) => d.isFeatured).length;
+
+  return (
+    <div className="pt-14 md:pt-0">
+      {/* Page header */}
+      <div className="mb-8">
+        <h1 className="text-2xl md:text-3xl font-extrabold font-heading text-white">Dashboard</h1>
+        <p className="text-sm text-[#808080] mt-1">Overview of your americanadz content.</p>
+      </div>
+
+      {/* Stats row */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+        <div className="bg-[#111111] border border-white/8 rounded-2xl p-6">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-9 h-9 rounded-xl bg-[#E63946]/15 flex items-center justify-center">
+              <Film className="w-4 h-4 text-[#E63946]" />
+            </div>
+            <span className="text-xs font-mono uppercase tracking-wider text-[#808080]">
+              Total Documents
+            </span>
+          </div>
+          <p className="text-4xl font-extrabold font-heading text-white">{docs.length}</p>
+          <p className="text-xs text-[#555] mt-1">videos in archive</p>
+        </div>
+
+        <div className="bg-[#111111] border border-white/8 rounded-2xl p-6">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-9 h-9 rounded-xl bg-[#4CC9F0]/15 flex items-center justify-center">
+              <Film className="w-4 h-4 text-[#4CC9F0]" />
+            </div>
+            <span className="text-xs font-mono uppercase tracking-wider text-[#808080]">
+              Featured
+            </span>
+          </div>
+          <p className="text-4xl font-extrabold font-heading text-white">{featured}</p>
+          <p className="text-xs text-[#555] mt-1">pinned as featured</p>
+        </div>
+      </div>
+
+      {/* Quick actions */}
+      <div className="bg-[#111111] border border-white/8 rounded-2xl p-6">
+        <h2 className="text-sm font-semibold text-white mb-4">Quick Actions</h2>
+        <div className="flex flex-wrap gap-3">
+          <Link
+            href="/admin/documents/new"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#E63946] hover:bg-[#d02c39] text-white text-sm font-semibold transition-all shadow-[0_0_15px_rgba(230,57,70,0.3)]"
+          >
+            <Film className="w-4 h-4" />
+            Add Document
+          </Link>
+          <Link
+            href="/admin/documents"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-white text-sm font-medium border border-white/10 transition-all"
+          >
+            Manage Documents
+          </Link>
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-[#B5B5B5] hover:text-white text-sm font-medium border border-white/10 transition-all"
+          >
+            <ExternalLink className="w-3.5 h-3.5" />
+            View Site
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
