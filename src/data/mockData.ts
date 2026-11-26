@@ -73,41 +73,8 @@ export const HIGHLIGHTS_DATA: VideoItem[] = [
 // Life in America starts empty and is managed dynamically from /admin
 export const MASONRY_VIDEOS: VideoItem[] = [];
 
-export const SPEECHES_DATA: SpeechItem[] = [
-  {
-    id: "s1",
-    title: "The Immigrant Advantage: Turning Cultural Duality Into Your Greatest Superpower",
-    event: "TEDx University of Michigan",
-    date: "October 14, 2025",
-    location: "Ann Arbor, MI",
-    thumbnailUrl: "https://images.unsplash.com/photo-1475721027785-f74eccf877e2?q=80&w=1200&auto=format&fit=crop",
-    videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
-    platform: "YouTube",
-    description: "How growing up between two cultures gives you a unique lens on problem-solving, empathy, and resilience in modern business and media.",
-  },
-  {
-    id: "s2",
-    title: "Documenting Reality: How Authentic Video Storytelling Cuts Through the Noise",
-    event: "VidCon US Keynote Panel",
-    date: "June 22, 2025",
-    location: "Anaheim, CA",
-    thumbnailUrl: "https://images.unsplash.com/photo-1511578314322-379afb476865?q=80&w=1200&auto=format&fit=crop",
-    videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
-    platform: "YouTube",
-    description: "Why audiences are tired of over-curated perfection and how vulnerability and cinematic pacing build loyal communities.",
-  },
-  {
-    id: "s3",
-    title: "Building Bridges Across the Atlantic: Algerian Youth & Global Aspirations",
-    event: "North African Cultural Exchange Summit",
-    date: "March 10, 2025",
-    location: "Washington, D.C.",
-    thumbnailUrl: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?q=80&w=1200&auto=format&fit=crop",
-    videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
-    platform: "YouTube",
-    description: "An address to diplomats and students on fostering mutual understanding and creating mentorship pathways for young North African creators.",
-  },
-];
+// Public Speaking starts empty and is managed dynamically from /admin/speeches
+export const SPEECHES_DATA: SpeechItem[] = [];
 
 export const SOCIAL_LINKS: SocialLink[] = [
   {
