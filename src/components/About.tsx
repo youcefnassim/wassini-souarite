@@ -38,7 +38,7 @@ const STATS = [
 
 export default function About() {
   return (
-    <section id="about" className="py-28 px-6 md:px-12 relative overflow-hidden">
+    <section id="about" className="py-16 md:py-24 px-4 sm:px-6 md:px-12 relative overflow-hidden">
       {/* Lightweight Radial Glows (no expensive GPU blur filters) */}
       <div
         aria-hidden="true"
@@ -58,7 +58,7 @@ export default function About() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.5 }}
-          className="text-center mb-20"
+          className="text-center mb-12 md:mb-16"
         >
           <span className="text-[#E63946] font-mono text-xs md:text-sm uppercase tracking-widest font-semibold block mb-2">
             {"// Behind the Camera"}
@@ -69,7 +69,7 @@ export default function About() {
         </motion.div>
 
         {/* Two-Column Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
           {/* Left Column: Professional Portrait Card */}
           <motion.div
             initial={{ opacity: 0, x: -24 }}
@@ -161,8 +161,8 @@ export default function About() {
           </motion.div>
         </div>
 
-        {/* Statistics Grid (4 Cards) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-20">
+        {/* Statistics Grid (2x2 on mobile/tablet, 4 cols on desktop) */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 mt-10 md:mt-16">
           {STATS.map((stat, index) => {
             const Icon = stat.icon;
             return (
@@ -172,22 +172,22 @@ export default function About() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.45, delay: index * 0.08 }}
-                className="glass-card p-6 rounded-2xl border border-white/10 relative group"
+                className="glass-card p-4 sm:p-6 rounded-2xl border border-white/10 relative group"
               >
                 <div
-                  className="w-12 h-12 rounded-xl flex items-center justify-center mb-4 transition-transform group-hover:scale-110"
+                  className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center mb-3 sm:mb-4 transition-transform group-hover:scale-110"
                   style={{ backgroundColor: `${stat.color}15`, color: stat.color }}
                 >
-                  <Icon className="w-6 h-6" />
+                  <Icon className="w-5 h-5 sm:w-6 sm:h-6" />
                 </div>
                 <h4
-                  className="text-3xl sm:text-4xl font-extrabold font-heading text-white mb-1"
+                  className="text-xl sm:text-3xl md:text-4xl font-extrabold font-heading text-white mb-0.5 sm:mb-1 leading-tight"
                   style={{ textShadow: `0 0 15px ${stat.color}40` }}
                 >
                   {stat.value}
                 </h4>
-                <p className="font-semibold text-white text-base mb-1">{stat.label}</p>
-                <p className="text-xs sm:text-sm text-[#808080]">{stat.desc}</p>
+                <p className="font-semibold text-white text-xs sm:text-base mb-0.5 sm:mb-1">{stat.label}</p>
+                <p className="text-[11px] sm:text-sm text-[#808080] leading-snug">{stat.desc}</p>
               </motion.div>
             );
           })}
