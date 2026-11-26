@@ -70,27 +70,38 @@ export default function Highlights({ videos, onWatchVideo }: HighlightsProps) {
           </div>
 
           {/* Scroll Buttons */}
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => handleScroll("left")}
-              className="p-3 rounded-full bg-[#1B1B1B] hover:bg-[#E63946] text-white border border-white/10 transition-all duration-300 shadow-lg hover:scale-105 active:scale-95 focus:outline-none"
-              aria-label="Scroll left"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => handleScroll("right")}
-              className="p-3 rounded-full bg-[#1B1B1B] hover:bg-[#E63946] text-white border border-white/10 transition-all duration-300 shadow-lg hover:scale-105 active:scale-95 focus:outline-none"
-              aria-label="Scroll right"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </button>
-          </div>
+          {videos.length > 0 && (
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => handleScroll("left")}
+                className="p-3 rounded-full bg-[#1B1B1B] hover:bg-[#E63946] text-white border border-white/10 transition-all duration-300 shadow-lg hover:scale-105 active:scale-95 focus:outline-none"
+                aria-label="Scroll left"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleScroll("right")}
+                className="p-3 rounded-full bg-[#1B1B1B] hover:bg-[#E63946] text-white border border-white/10 transition-all duration-300 shadow-lg hover:scale-105 active:scale-95 focus:outline-none"
+                aria-label="Scroll right"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Horizontal Carousel Track */}
+        {videos.length === 0 ? (
+          <div className="text-center py-16 glass-panel rounded-3xl border border-white/10">
+            <Flame className="w-10 h-10 text-[#E63946] mx-auto mb-3 opacity-70" />
+            <p className="text-white font-heading font-bold text-lg">Highlights Coming Soon</p>
+            <p className="text-sm text-[#808080] mt-1">
+              Featured documentaries and curated stories will be showcased here shortly.
+            </p>
+          </div>
+        ) : (
         <div
           ref={scrollRef}
           className="flex gap-6 overflow-x-auto pb-8 pt-2 no-scrollbar scroll-smooth snap-x snap-mandatory"
@@ -170,6 +181,7 @@ export default function Highlights({ videos, onWatchVideo }: HighlightsProps) {
             </motion.div>
           ))}
         </div>
+        )}
       </div>
     </section>
   );

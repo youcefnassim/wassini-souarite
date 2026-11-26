@@ -7,7 +7,7 @@ import { VideoItem } from "../types";
 
 interface HeroProps {
   onWatchVideo: (video: VideoItem) => void;
-  latestVideo: VideoItem;
+  latestVideo?: VideoItem;
 }
 
 export default function Hero({ onWatchVideo, latestVideo }: HeroProps) {
@@ -222,16 +222,28 @@ export default function Hero({ onWatchVideo, latestVideo }: HeroProps) {
           className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 w-full sm:w-auto"
         >
           {/* Primary Action Button */}
-          <button
-            type="button"
-            onClick={() => onWatchVideo(latestVideo)}
-            className="group relative w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-[#E63946] hover:bg-[#d02c39] text-white font-bold text-base md:text-lg tracking-wide transition-all duration-300 shadow-[0_0_30px_rgba(230,57,70,0.5)] hover:shadow-[0_0_45px_rgba(230,57,70,0.8)] hover:scale-105 active:scale-95"
-          >
-            <span className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center group-hover:scale-110 transition-transform">
-              <Play className="w-4 h-4 fill-white text-white translate-x-0.5" />
-            </span>
-            <span>Watch Latest Documentary</span>
-          </button>
+          {latestVideo ? (
+            <button
+              type="button"
+              onClick={() => onWatchVideo(latestVideo)}
+              className="group relative w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-[#E63946] hover:bg-[#d02c39] text-white font-bold text-base md:text-lg tracking-wide transition-all duration-300 shadow-[0_0_30px_rgba(230,57,70,0.5)] hover:shadow-[0_0_45px_rgba(230,57,70,0.8)] hover:scale-105 active:scale-95"
+            >
+              <span className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <Play className="w-4 h-4 fill-white text-white translate-x-0.5" />
+              </span>
+              <span>Watch Latest Documentary</span>
+            </button>
+          ) : (
+            <a
+              href="#life-in-america"
+              className="group relative w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-[#E63946] hover:bg-[#d02c39] text-white font-bold text-base md:text-lg tracking-wide transition-all duration-300 shadow-[0_0_30px_rgba(230,57,70,0.5)] hover:shadow-[0_0_45px_rgba(230,57,70,0.8)] hover:scale-105 active:scale-95"
+            >
+              <span className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <Play className="w-4 h-4 fill-white text-white translate-x-0.5" />
+              </span>
+              <span>Explore Documentaries</span>
+            </a>
+          )}
 
           {/* Secondary Action Button */}
           <a
@@ -244,20 +256,22 @@ export default function Hero({ onWatchVideo, latestVideo }: HeroProps) {
         </motion.div>
 
         {/* Video Info Banner (Netflix style preview badge) */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.45, duration: 0.6 }}
-          className="mt-16 flex items-center gap-4 px-6 py-3 rounded-2xl bg-black/50 backdrop-blur-md border border-white/10 text-xs md:text-sm text-[#B5B5B5]"
-        >
-          <span className="flex h-2 w-2 relative">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#4CC9F0] opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#4CC9F0]"></span>
-          </span>
-          <span className="font-semibold text-white">Latest Feature:</span>
-          <span className="truncate max-w-[200px] sm:max-w-md">{latestVideo.title}</span>
-          <span className="hidden sm:inline-block text-[#808080]">| {latestVideo.duration}</span>
-        </motion.div>
+        {latestVideo && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.45, duration: 0.6 }}
+            className="mt-16 flex items-center gap-4 px-6 py-3 rounded-2xl bg-black/50 backdrop-blur-md border border-white/10 text-xs md:text-sm text-[#B5B5B5]"
+          >
+            <span className="flex h-2 w-2 relative">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#4CC9F0] opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#4CC9F0]"></span>
+            </span>
+            <span className="font-semibold text-white">Latest Feature:</span>
+            <span className="truncate max-w-[200px] sm:max-w-md">{latestVideo.title}</span>
+            <span className="hidden sm:inline-block text-[#808080]">| {latestVideo.duration}</span>
+          </motion.div>
+        )}
       </div>
 
       {/* Animated Mouse Scrolling Indicator */}
