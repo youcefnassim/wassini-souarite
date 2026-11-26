@@ -20,6 +20,11 @@ const INQUIRY_OPTIONS = [
   { value: "General Inquiry", label: "General Inquiry / Fan Message" },
 ] as const;
 
+const INPUT_CLASS =
+  "w-full px-4 py-3 sm:px-5 sm:py-3.5 bg-[#111111] border border-white/10 rounded-xl sm:rounded-2xl text-sm sm:text-base text-white placeholder-[#808080] focus:outline-none focus:border-[#E63946] focus:ring-1 focus:ring-[#E63946] transition-all";
+const LABEL_CLASS =
+  "block text-[11px] sm:text-xs font-mono uppercase tracking-wider text-[#B5B5B5] mb-1.5 sm:mb-2 font-semibold";
+
 export default function Contact() {
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [status, setStatus] = useState<"idle" | "submitting" | "success">("idle");
@@ -110,7 +115,7 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="py-24 md:py-28 px-4 sm:px-6 md:px-12 relative overflow-hidden">
+    <section id="contact" className="py-16 md:py-24 px-4 sm:px-6 md:px-12 relative overflow-hidden">
       {/* Lightweight Radial Glow */}
       <div
         aria-hidden="true"
@@ -128,7 +133,7 @@ export default function Contact() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.6 }}
-          className="glass-panel p-6 sm:p-12 md:p-16 rounded-3xl border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.8)] relative overflow-hidden"
+          className="glass-panel p-5 sm:p-10 md:p-14 rounded-3xl border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.8)] relative overflow-hidden"
         >
           {/* Decorative Corner Glow */}
           <div
@@ -143,25 +148,25 @@ export default function Contact() {
           />
 
           {/* Section Headers */}
-          <div className="text-center mb-10 sm:mb-12">
-            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-mono uppercase tracking-widest text-[#4CC9F0] mb-4">
+          <div className="text-center mb-8 sm:mb-10">
+            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-mono uppercase tracking-widest text-[#4CC9F0] mb-3 sm:mb-4">
               <Sparkles className="w-3.5 h-3.5" />
               <span>{"// Direct Inquiries"}</span>
             </span>
-            <h2 className="text-3xl sm:text-5xl font-extrabold font-heading tracking-tight text-white mb-4">
+            <h2 className="text-3xl sm:text-5xl font-extrabold font-heading tracking-tight text-white mb-3 sm:mb-4">
               Let&apos;s Work{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E63946] to-[#4CC9F0]">
                 Together.
               </span>
             </h2>
-            <p className="text-base sm:text-lg text-[#B5B5B5] max-w-2xl mx-auto font-light leading-relaxed">
+            <p className="text-sm sm:text-lg text-[#B5B5B5] max-w-2xl mx-auto font-light leading-relaxed">
               Interested in collaborations, keynote speaking events, brand sponsorships, or media appearances? Send a message directly to Wassini Souarite&apos;s team.
             </p>
           </div>
 
           {/* Error Message */}
           {errorMessage && (
-            <div className="mb-6 p-4 rounded-xl bg-[#E63946]/20 border border-[#E63946] text-white text-sm text-center font-medium">
+            <div className="mb-5 p-3.5 sm:p-4 rounded-xl bg-[#E63946]/20 border border-[#E63946] text-white text-xs sm:text-sm text-center font-medium">
               {errorMessage}
             </div>
           )}
@@ -173,11 +178,11 @@ export default function Contact() {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                className="mb-8 p-6 rounded-2xl bg-gradient-to-r from-[#111111] to-[#1B1B1B] border border-[#4CC9F0] text-center flex flex-col items-center shadow-[0_0_30px_rgba(76,201,240,0.3)]"
+                className="mb-6 p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-[#111111] to-[#1B1B1B] border border-[#4CC9F0] text-center flex flex-col items-center shadow-[0_0_30px_rgba(76,201,240,0.3)]"
               >
-                <CheckCircle className="w-12 h-12 text-[#4CC9F0] mb-3 animate-bounce" />
-                <h3 className="text-xl font-bold font-heading text-white">Message Sent Successfully!</h3>
-                <p className="text-sm text-[#B5B5B5] mt-1 max-w-md">
+                <CheckCircle className="w-10 h-10 sm:w-12 sm:h-12 text-[#4CC9F0] mb-3 animate-bounce" />
+                <h3 className="text-lg sm:text-xl font-bold font-heading text-white">Message Sent Successfully!</h3>
+                <p className="text-xs sm:text-sm text-[#B5B5B5] mt-1 max-w-md">
                   Thank you for reaching out. Wassini Souarite&apos;s management team will review your inquiry and respond within 24–48 hours.
                 </p>
               </motion.div>
@@ -185,7 +190,7 @@ export default function Contact() {
           </AnimatePresence>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} noValidate className="space-y-6">
+          <form onSubmit={handleSubmit} noValidate className="space-y-4 sm:space-y-5">
             {/* Honeypot anti-spam field */}
             <input
               type="text"
@@ -198,82 +203,74 @@ export default function Contact() {
               className="hidden"
             />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
               {/* Name */}
               <div>
-                <label className="block text-xs font-mono uppercase tracking-wider text-[#B5B5B5] mb-2 font-semibold">
-                  Your Name *
-                </label>
+                <label className={LABEL_CLASS}>Your Name *</label>
                 <input
                   type="text"
                   name="name"
                   value={formData.name}
                   onChange={handleChange}
                   placeholder="e.g. Sarah Jenkins"
-                  className="w-full px-5 py-4 bg-[#111111] border border-white/10 rounded-2xl text-white placeholder-[#808080] focus:outline-none focus:border-[#E63946] focus:ring-1 focus:ring-[#E63946] transition-all"
+                  className={INPUT_CLASS}
                   required
                 />
               </div>
 
               {/* Email */}
               <div>
-                <label className="block text-xs font-mono uppercase tracking-wider text-[#B5B5B5] mb-2 font-semibold">
-                  Email Address *
-                </label>
+                <label className={LABEL_CLASS}>Email Address *</label>
                 <input
                   type="email"
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
                   placeholder="e.g. sarah@company.com"
-                  className="w-full px-5 py-4 bg-[#111111] border border-white/10 rounded-2xl text-white placeholder-[#808080] focus:outline-none focus:border-[#E63946] focus:ring-1 focus:ring-[#E63946] transition-all"
+                  className={INPUT_CLASS}
                   required
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
               {/* Company / Organization */}
               <div>
-                <label className="block text-xs font-mono uppercase tracking-wider text-[#B5B5B5] mb-2 font-semibold">
-                  Company / University
-                </label>
+                <label className={LABEL_CLASS}>Company / University</label>
                 <input
                   type="text"
                   name="company"
                   value={formData.company}
                   onChange={handleChange}
-                  placeholder="e.g. Harvard University / Nike"
-                  className="w-full px-5 py-4 bg-[#111111] border border-white/10 rounded-2xl text-white placeholder-[#808080] focus:outline-none focus:border-[#E63946] focus:ring-1 focus:ring-[#E63946] transition-all"
+                  placeholder="e.g. Harvard or Nike"
+                  className={INPUT_CLASS}
                 />
               </div>
 
               {/* Custom Styled Subject Dropdown */}
               <div ref={dropdownRef} className="relative">
-                <label className="block text-xs font-mono uppercase tracking-wider text-[#B5B5B5] mb-2 font-semibold">
-                  Inquiry Type *
-                </label>
+                <label className={LABEL_CLASS}>Inquiry Type *</label>
                 <button
                   type="button"
                   onClick={() => setDropdownOpen((o) => !o)}
                   aria-haspopup="listbox"
                   aria-expanded={dropdownOpen}
-                  className={`w-full px-5 py-4 bg-[#111111] border rounded-2xl text-left flex items-center justify-between gap-3 transition-all focus:outline-none ${
+                  className={`w-full px-4 py-3 sm:px-5 sm:py-3.5 bg-[#111111] border rounded-xl sm:rounded-2xl text-left flex items-center justify-between gap-3 transition-all focus:outline-none ${
                     dropdownOpen
                       ? "border-[#E63946] ring-1 ring-[#E63946]"
                       : "border-white/10 hover:border-white/25"
                   }`}
                 >
                   <span
-                    className={`truncate text-sm sm:text-base ${
+                    className={`min-w-0 flex-1 truncate text-sm sm:text-base ${
                       selectedLabel ? "text-white" : "text-[#808080]"
                     }`}
                   >
                     {selectedLabel || "Select subject..."}
                   </span>
                   <ChevronDown
-                    className={`w-4 h-4 text-[#808080] shrink-0 transition-transform duration-200 ${
-                      dropdownOpen ? "rotate-180 text-[#E63946]" : ""
+                    className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                      dropdownOpen ? "rotate-180 text-[#E63946]" : "text-[#808080]"
                     }`}
                   />
                 </button>
@@ -318,36 +315,34 @@ export default function Contact() {
 
             {/* Message */}
             <div>
-              <label className="block text-xs font-mono uppercase tracking-wider text-[#B5B5B5] mb-2 font-semibold">
-                Your Message *
-              </label>
+              <label className={LABEL_CLASS}>Your Message *</label>
               <textarea
                 name="message"
                 value={formData.message}
                 onChange={handleChange}
-                rows={5}
+                rows={4}
                 minLength={10}
-                placeholder="Share details about your event, dates, project goals, or ideas..."
-                className="w-full px-5 py-4 bg-[#111111] border border-white/10 rounded-2xl text-white placeholder-[#808080] focus:outline-none focus:border-[#E63946] focus:ring-1 focus:ring-[#E63946] transition-all resize-none"
+                placeholder="Share details about your event, dates, or ideas..."
+                className={`${INPUT_CLASS} resize-none`}
                 required
               />
             </div>
 
-            {/* Large Submit Button */}
+            {/* Submit Button */}
             <button
               type="submit"
               disabled={status === "submitting"}
-              className="w-full py-5 rounded-2xl bg-[#E63946] hover:bg-[#d02c39] disabled:opacity-50 text-white font-bold text-lg tracking-wide transition-all duration-300 shadow-[0_0_30px_rgba(230,57,70,0.5)] hover:shadow-[0_0_45px_rgba(230,57,70,0.8)] flex items-center justify-center gap-3 active:scale-[0.99]"
+              className="mt-1 w-full px-5 py-3.5 sm:py-4 rounded-xl sm:rounded-2xl bg-[#E63946] hover:bg-[#d02c39] disabled:opacity-50 text-white font-bold text-sm sm:text-base tracking-wide transition-all duration-300 shadow-[0_0_25px_rgba(230,57,70,0.45)] hover:shadow-[0_0_40px_rgba(230,57,70,0.75)] flex items-center justify-center gap-2.5 active:scale-[0.99]"
             >
               {status === "submitting" ? (
                 <>
-                  <Loader2 className="w-6 h-6 animate-spin text-white" />
-                  <span>Sending Inquiry...</span>
+                  <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin text-white shrink-0" />
+                  <span className="whitespace-nowrap">Sending Inquiry...</span>
                 </>
               ) : (
                 <>
-                  <Send className="w-5 h-5 text-white" />
-                  <span>Transmit Inquiry to Team</span>
+                  <Send className="w-4 h-4 sm:w-5 sm:h-5 text-white shrink-0" />
+                  <span className="whitespace-nowrap">Send Inquiry</span>
                 </>
               )}
             </button>
