@@ -164,7 +164,7 @@ export default function Hero({ onWatchVideo, latestVideo }: HeroProps) {
     <section
       ref={sectionRef}
       id="home"
-      className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20"
+      className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden pt-20 pb-8 sm:pt-24 sm:pb-12"
     >
       {/* Interactive Canvas Overlay (Particle lights & fog) */}
       <canvas ref={canvasRef} className="absolute inset-0 z-[1] pointer-events-none" />
@@ -174,16 +174,16 @@ export default function Hero({ onWatchVideo, latestVideo }: HeroProps) {
       <div className="absolute inset-0 z-[2] bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-transparent via-[#070707]/40 to-[#070707] pointer-events-none" />
 
       {/* Main Content */}
-      <div className="relative z-10 max-w-6xl mx-auto px-6 md:px-12 text-center py-20 flex flex-col items-center">
+      <div className="relative z-10 max-w-6xl w-full mx-auto px-5 sm:px-6 md:px-12 text-center py-6 sm:py-12 flex flex-col items-center">
         {/* Creator Badge */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45 }}
-          className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/5 backdrop-blur-md border border-white/10 mb-6 shadow-2xl hover:border-[#E63946]/50 transition-all cursor-default"
+          className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/5 backdrop-blur-md border border-white/10 mb-5 sm:mb-6 shadow-2xl hover:border-[#E63946]/50 transition-all cursor-default"
         >
           <span className="w-2 h-2 rounded-full bg-[#E63946] animate-pulse" />
-          <span className="text-xs md:text-sm font-medium tracking-wide uppercase text-[#B5B5B5]">
+          <span className="text-[11px] sm:text-xs md:text-sm font-medium tracking-wide uppercase text-[#B5B5B5]">
             Algerian Creator • Storyteller • Speaker
           </span>
         </motion.div>
@@ -193,7 +193,7 @@ export default function Hero({ onWatchVideo, latestVideo }: HeroProps) {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-          className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold tracking-tight font-heading text-white max-w-5xl leading-[1.08] mb-8"
+          className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold tracking-tight font-heading text-white max-w-5xl leading-[1.08] mb-5 sm:mb-8"
         >
           Living the{" "}
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-white to-[#B5B5B5]">
@@ -209,7 +209,7 @@ export default function Hero({ onWatchVideo, latestVideo }: HeroProps) {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, delay: 0.2 }}
-          className="text-lg md:text-2xl text-[#B5B5B5] max-w-3xl font-light leading-relaxed mb-12"
+          className="text-base sm:text-lg md:text-2xl text-[#B5B5B5] max-w-3xl font-light leading-relaxed mb-8 sm:mb-10"
         >
           Documenting the authentic journey from Algeria to everyday life across the United States through cinematic documentaries, raw vlogs, and keynote speaking.
         </motion.p>
@@ -219,7 +219,7 @@ export default function Hero({ onWatchVideo, latestVideo }: HeroProps) {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, delay: 0.3 }}
-          className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 w-full sm:w-auto"
+          className="flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-6 w-full sm:w-auto"
         >
           {/* Primary Action Button */}
           {latestVideo ? (
@@ -228,7 +228,7 @@ export default function Hero({ onWatchVideo, latestVideo }: HeroProps) {
               onClick={() => onWatchVideo(latestVideo)}
               className="group relative w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-[#E63946] hover:bg-[#d02c39] text-white font-bold text-base md:text-lg tracking-wide transition-all duration-300 shadow-[0_0_30px_rgba(230,57,70,0.5)] hover:shadow-[0_0_45px_rgba(230,57,70,0.8)] hover:scale-105 active:scale-95"
             >
-              <span className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center group-hover:scale-110 transition-transform">
+              <span className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center group-hover:scale-110 transition-transform shrink-0">
                 <Play className="w-4 h-4 fill-white text-white translate-x-0.5" />
               </span>
               <span>Watch Latest Documentary</span>
@@ -238,7 +238,7 @@ export default function Hero({ onWatchVideo, latestVideo }: HeroProps) {
               href="#life-in-america"
               className="group relative w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-[#E63946] hover:bg-[#d02c39] text-white font-bold text-base md:text-lg tracking-wide transition-all duration-300 shadow-[0_0_30px_rgba(230,57,70,0.5)] hover:shadow-[0_0_45px_rgba(230,57,70,0.8)] hover:scale-105 active:scale-95"
             >
-              <span className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center group-hover:scale-110 transition-transform">
+              <span className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center group-hover:scale-110 transition-transform shrink-0">
                 <Play className="w-4 h-4 fill-white text-white translate-x-0.5" />
               </span>
               <span>Explore Documentaries</span>
@@ -250,7 +250,7 @@ export default function Hero({ onWatchVideo, latestVideo }: HeroProps) {
             href="#contact"
             className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full glass-panel hover:bg-white/10 text-white font-semibold text-base md:text-lg tracking-wide border border-white/15 hover:border-white/30 transition-all duration-300 shadow-xl hover:scale-105 active:scale-95"
           >
-            <Sparkles className="w-5 h-5 text-[#4CC9F0] group-hover:rotate-12 transition-transform" />
+            <Sparkles className="w-5 h-5 text-[#4CC9F0] group-hover:rotate-12 transition-transform shrink-0" />
             <span>Book Me for Events</span>
           </a>
         </motion.div>
@@ -261,39 +261,39 @@ export default function Hero({ onWatchVideo, latestVideo }: HeroProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.45, duration: 0.6 }}
-            className="mt-16 flex items-center gap-4 px-6 py-3 rounded-2xl bg-black/50 backdrop-blur-md border border-white/10 text-xs md:text-sm text-[#B5B5B5]"
+            className="mt-8 sm:mt-12 flex items-center gap-4 px-6 py-3 rounded-2xl bg-black/50 backdrop-blur-md border border-white/10 text-xs md:text-sm text-[#B5B5B5]"
           >
-            <span className="flex h-2 w-2 relative">
+            <span className="flex h-2 w-2 relative shrink-0">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#4CC9F0] opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-[#4CC9F0]"></span>
             </span>
-            <span className="font-semibold text-white">Latest Feature:</span>
+            <span className="font-semibold text-white shrink-0">Latest Feature:</span>
             <span className="truncate max-w-[200px] sm:max-w-md">{latestVideo.title}</span>
-            <span className="hidden sm:inline-block text-[#808080]">| {latestVideo.duration}</span>
+            <span className="hidden sm:inline-block text-[#808080] shrink-0">| {latestVideo.duration}</span>
           </motion.div>
         )}
-      </div>
 
-      {/* Animated Mouse Scrolling Indicator */}
-      <motion.a
-        href="#about"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.6, duration: 0.6 }}
-        className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 group text-[#B5B5B5] hover:text-white transition-colors"
-        aria-label="Scroll down to About section"
-      >
-        <span className="text-[10px] uppercase tracking-widest font-mono opacity-60 group-hover:opacity-100 transition-opacity">
-          Scroll to Explore
-        </span>
-        <div className="w-6 h-10 rounded-full border-2 border-white/20 group-hover:border-[#E63946] flex items-start justify-center p-1.5 transition-colors">
-          <motion.div
-            animate={{ y: [0, 12, 0] }}
-            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-            className="w-1.5 h-2.5 rounded-full bg-[#E63946] shadow-[0_0_8px_#E63946]"
-          />
-        </div>
-      </motion.a>
+        {/* Animated Mouse Scrolling Indicator (in flow so it never overlaps buttons) */}
+        <motion.a
+          href="#about"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.6, duration: 0.6 }}
+          className="mt-10 sm:mt-12 inline-flex flex-col items-center gap-2 group text-[#B5B5B5] hover:text-white transition-colors"
+          aria-label="Scroll down to About section"
+        >
+          <span className="text-[10px] uppercase tracking-widest font-mono opacity-60 group-hover:opacity-100 transition-opacity">
+            Scroll to Explore
+          </span>
+          <div className="w-6 h-10 rounded-full border-2 border-white/20 group-hover:border-[#E63946] flex items-start justify-center p-1.5 transition-colors">
+            <motion.div
+              animate={{ y: [0, 12, 0] }}
+              transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+              className="w-1.5 h-2.5 rounded-full bg-[#E63946] shadow-[0_0_8px_#E63946]"
+            />
+          </div>
+        </motion.a>
+      </div>
     </section>
   );
 }
