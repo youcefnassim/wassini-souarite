@@ -1,6 +1,5 @@
-import { getDocuments, getMessages, getSpeeches, getStorageMode } from "../../lib/store";
-import { isJwtSecretConfigured } from "../../lib/auth";
-import { Film, Mic, Mail, ExternalLink, AlertTriangle } from "lucide-react";
+import { getDocuments, getMessages, getSpeeches } from "../../lib/store";
+import { Film, Mic, Mail, ExternalLink } from "lucide-react";
 import Link from "next/link";
 
 export default async function AdminDashboardPage() {
@@ -12,8 +11,6 @@ export default async function AdminDashboardPage() {
 
   const featured = docs.filter((d) => d.isFeatured).length;
   const unread = messages.filter((m) => !m.read).length;
-  const storageMode = getStorageMode();
-  const hasJwtSecret = isJwtSecretConfigured();
 
   return (
     <div className="pt-14 md:pt-0">
@@ -22,29 +19,6 @@ export default async function AdminDashboardPage() {
         <h1 className="text-2xl md:text-3xl font-extrabold font-heading text-white">Dashboard</h1>
         <p className="text-sm text-[#808080] mt-1">Overview of your americanadz content.</p>
       </div>
-
-      {storageMode === "ephemeral-tmp" && (
-        <div className="mb-6 bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 flex items-start gap-3">
-          <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-          <div className="text-xs text-amber-200/90 space-y-1">
-            <p className="font-semibold text-amber-300">
-              Temporary storage active (Vercel without Redis/KV)
-            </p>
-            <p>
-              Connect an Upstash Redis / Vercel KV database in Vercel Storage and add{" "}
-              <code className="text-white">UPSTASH_REDIS_REST_URL</code> +{" "}
-              <code className="text-white">UPSTASH_REDIS_REST_TOKEN</code>
-              {!hasJwtSecret && (
-                <>
-                  {" "}
-                  and <code className="text-white">JWT_SECRET</code>
-                </>
-              )}{" "}
-              so documents and sessions persist across deployments.
-            </p>
-          </div>
-        </div>
-      )}
 
       {/* Stats row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
