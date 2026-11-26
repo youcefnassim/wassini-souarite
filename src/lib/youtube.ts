@@ -36,6 +36,42 @@ export function extractYouTubeId(url: string): string | null {
   return null;
 }
 
+export function extractVimeoId(url: string): string | null {
+  try {
+    const parsed = new URL(url.trim());
+    const host = parsed.hostname.replace(/^www\./, "").toLowerCase();
+    if (host !== "vimeo.com" && host !== "player.vimeo.com") return null;
+    const parts = parsed.pathname.split("/").filter(Boolean);
+    const candidate = [...parts].reverse().find((p) => /^\d+$/.test(p));
+    return candidate ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function normalizeFacebookEmbed(url: string): string | null {
+  try {
+    const parsed = new URL(url.trim());
+    const host = parsed.hostname.replace(/^www\./, "").toLowerCase();
+    if (host === "facebook.com" && parsed.pathname.startsWith("/plugins/video.php")) {
+      return url.trim();
+    }
+    if (
+      host === "facebook.com" ||
+      host === "m.facebook.com" ||
+      host === "fb.watch" ||
+      host === "web.facebook.com"
+    ) {
+      return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(
+        url.trim()
+      )}&show_text=false`;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export function normalizeVideoInput(
   rawVideoUrl: string,
   rawThumbnailUrl: string,
@@ -50,6 +86,26 @@ export function normalizeVideoInput(
       return {
         videoUrl: `https://www.youtube.com/embed/${ytId}`,
         thumbnailUrl: trimmedThumb || `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`,
+      };
+    }
+  }
+
+  if (platform === "Vimeo") {
+    const vimeoId = extractVimeoId(trimmedVideo);
+    if (vimeoId) {
+      return {
+        videoUrl: `https://player.vimeo.com/video/${vimeoId}`,
+        thumbnailUrl: trimmedThumb || "/background.jpg",
+      };
+    }
+  }
+
+  if (platform === "Facebook") {
+    const fbEmbed = normalizeFacebookEmbed(trimmedVideo);
+    if (fbEmbed) {
+      return {
+        videoUrl: fbEmbed,
+        thumbnailUrl: trimmedThumb || "/background.jpg",
       };
     }
   }
@@ -73,4 +129,3 @@ export function isOptimizableImageSrc(src: string): boolean {
     return false;
   }
 }
-

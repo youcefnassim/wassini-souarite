@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { getSession } from "../../../../lib/auth";
 import { deleteDocument, updateDocument } from "../../../../lib/store";
-import { parseDocumentPayload } from "../route";
+import { parseDocumentPayload } from "../../../../lib/validators";
 
 interface RouteContext {
   params: Promise<{ id: string }>;

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useMemo } from "react";
 import dynamic from "next/dynamic";
 import Spotlight from "./Spotlight";
 import Navbar from "./Navbar";
@@ -12,18 +12,43 @@ import Highlights from "./Highlights";
 import Socials from "./Socials";
 import Contact from "./Contact";
 import Footer from "./Footer";
-import { HIGHLIGHTS_DATA, SPEECHES_DATA } from "../data/mockData";
+import { HIGHLIGHTS_DATA } from "../data/mockData";
 import { VideoItem, SpeechItem } from "../types";
 
 const VideoModal = dynamic(() => import("./VideoModal"), { ssr: false });
 
 interface PortfolioShellProps {
   liveDocuments: VideoItem[];
+  liveSpeeches: SpeechItem[];
 }
 
-export default function PortfolioShell({ liveDocuments }: PortfolioShellProps) {
+export default function PortfolioShell({
+  liveDocuments,
+  liveSpeeches,
+}: PortfolioShellProps) {
   const [activeVideo, setActiveVideo] = useState<VideoItem | null>(null);
   const [hasOpenedModal, setHasOpenedModal] = useState(false);
+
+  const featuredVideos = useMemo(() => {
+    const pinned = liveDocuments.filter((doc) => doc.isFeatured);
+    return pinned.length > 0 ? pinned : HIGHLIGHTS_DATA;
+  }, [liveDocuments]);
+
+  const heroVideo = useMemo(() => {
+    return featuredVideos[0] ?? liveDocuments[0] ?? HIGHLIGHTS_DATA[0];
+  }, [featuredVideos, liveDocuments]);
+
+  const allVideos = useMemo(() => {
+    const seen = new Set<string>();
+    const merged: VideoItem[] = [];
+    for (const item of [...liveDocuments, ...featuredVideos]) {
+      if (!seen.has(item.id)) {
+        seen.add(item.id);
+        merged.push(item);
+      }
+    }
+    return merged;
+  }, [liveDocuments, featuredVideos]);
 
   const openVideo = useCallback((video: VideoItem) => {
     setHasOpenedModal(true);
@@ -68,7 +93,7 @@ export default function PortfolioShell({ liveDocuments }: PortfolioShellProps) {
       <Navbar onOpenSearch={handleOpenSearch} />
 
       {/* Fullscreen Cinematic Hero */}
-      <Hero onWatchVideo={openVideo} latestVideo={HIGHLIGHTS_DATA[0]} />
+      <Hero onWatchVideo={openVideo} latestVideo={heroVideo} />
 
       {/* Editorial About Section & Statistics */}
       <About />
@@ -77,10 +102,10 @@ export default function PortfolioShell({ liveDocuments }: PortfolioShellProps) {
       <LifeInAmerica videos={liveDocuments} onWatchVideo={openVideo} />
 
       {/* Magazine Editorial Speeches Section */}
-      <Speeches speeches={SPEECHES_DATA} onWatchSpeech={handleWatchSpeech} />
+      <Speeches speeches={liveSpeeches} onWatchSpeech={handleWatchSpeech} />
 
       {/* Featured Highlights Carousel */}
-      <Highlights videos={HIGHLIGHTS_DATA} onWatchVideo={openVideo} />
+      <Highlights videos={featuredVideos} onWatchVideo={openVideo} />
 
       {/* Social Community */}
       <Socials />
@@ -95,6 +120,7 @@ export default function PortfolioShell({ liveDocuments }: PortfolioShellProps) {
       {hasOpenedModal && (
         <VideoModal
           video={activeVideo}
+          allVideos={allVideos}
           onClose={() => setActiveVideo(null)}
           onSelectVideo={openVideo}
         />

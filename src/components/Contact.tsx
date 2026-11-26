@@ -10,18 +10,18 @@ const INITIAL_FORM = {
   company: "",
   subject: "",
   message: "",
+  website: "",
 };
 
 export default function Contact() {
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [status, setStatus] = useState<"idle" | "submitting" | "success">("idle");
   const [errorMessage, setErrorMessage] = useState("");
-  const timersRef = useRef<Array<ReturnType<typeof setTimeout>>>([]);
+  const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    const timers = timersRef.current;
     return () => {
-      for (const id of timers) clearTimeout(id);
+      if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
     };
   }, []);
 
@@ -32,23 +32,45 @@ export default function Contact() {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name.trim() || !formData.email.trim() || !formData.subject || !formData.message.trim()) {
-      setErrorMessage("Please fill in all required fields (Name, Email, Inquiry Type, Message).");
+    if (
+      !formData.name.trim() ||
+      !formData.email.trim() ||
+      !formData.subject ||
+      !formData.message.trim()
+    ) {
+      setErrorMessage(
+        "Please fill in all required fields (Name, Email, Inquiry Type, Message)."
+      );
       return;
     }
+
     setErrorMessage("");
     setStatus("submitting");
 
-    const submitTimer = setTimeout(() => {
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        setErrorMessage(data.error ?? "Unable to send message right now. Please try again.");
+        setStatus("idle");
+        return;
+      }
+
       setStatus("success");
       setFormData(INITIAL_FORM);
-      const resetTimer = setTimeout(() => setStatus("idle"), 5000);
-      timersRef.current.push(resetTimer);
-    }, 350);
-
-    timersRef.current.push(submitTimer);
+      if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = setTimeout(() => setStatus("idle"), 6000);
+    } catch {
+      setErrorMessage("Network error — please check your connection and try again.");
+      setStatus("idle");
+    }
   };
 
   return (
@@ -128,6 +150,18 @@ export default function Contact() {
 
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Honeypot anti-spam field */}
+            <input
+              type="text"
+              name="website"
+              value={formData.website}
+              onChange={handleChange}
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="hidden"
+            />
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               {/* Name */}
               <div>
@@ -219,6 +253,7 @@ export default function Contact() {
                 value={formData.message}
                 onChange={handleChange}
                 rows={5}
+                minLength={10}
                 placeholder="Share details about your event, dates, project goals, or ideas..."
                 className="w-full px-5 py-4 bg-[#111111] border border-white/10 rounded-2xl text-white placeholder-[#808080] focus:outline-none focus:border-[#E63946] focus:ring-1 focus:ring-[#E63946] transition-all resize-none"
                 required

@@ -17,7 +17,12 @@ const inter = Inter({
   display: "swap",
 });
 
+const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://americanadz.com"
+).replace(/\/+$/, "");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Wassini Souarite — Living the American Dream. One Story at a Time.",
   description:
     "Cinematic personal portfolio of Wassini Souarite, an Algerian content creator, storyteller, and public speaker documenting everyday life, immigration journeys, and cultural discoveries in the United States.",
@@ -35,14 +40,14 @@ export const metadata: Metadata = {
     title: "Wassini Souarite — Living the American Dream. One Story at a Time.",
     description:
       "Explore cinematic documentaries, daily vlogs, road trips, and inspiring speeches from Algerian creator Wassini Souarite in the USA.",
-    url: "https://americanadz.com",
+    url: SITE_URL,
     siteName: "Wassini Souarite Cinematic Portfolio",
     images: [
       {
-        url: "https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&w=1200&auto=format&fit=crop",
+        url: "/profile.jpg",
         width: 1200,
         height: 630,
-        alt: "Wassini Souarite Cinematic Portfolio Hero",
+        alt: "Wassini Souarite Cinematic Portfolio",
       },
     ],
     locale: "en_US",
@@ -52,7 +57,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Wassini Souarite — Living the American Dream.",
     description: "Algerian Creator • Storyteller • Speaker in the USA.",
-    images: ["https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&w=1200&auto=format&fit=crop"],
+    images: ["/profile.jpg"],
   },
 };
 
@@ -60,7 +65,7 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Wassini Souarite",
-  url: "https://americanadz.com",
+  url: SITE_URL,
   jobTitle: "Content Creator, Public Speaker & Storyteller",
   nationality: "Algerian",
   workLocation: {

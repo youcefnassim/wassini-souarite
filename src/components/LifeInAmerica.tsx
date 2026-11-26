@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { Play, Search, Sparkles } from "lucide-react";
 import { VideoItem } from "../types";
 import { CATEGORIES } from "../data/mockData";
+import { isOptimizableImageSrc } from "../lib/youtube";
 
 interface LifeInAmericaProps {
   videos: VideoItem[];
@@ -124,6 +125,7 @@ export default function LifeInAmerica({ videos, onWatchVideo }: LifeInAmericaPro
                     src={video.thumbnailUrl}
                     alt={video.title}
                     fill
+                    unoptimized={!isOptimizableImageSrc(video.thumbnailUrl)}
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     className="object-cover group-hover:scale-105 transition-transform duration-700 contrast-105"
                   />
@@ -173,20 +175,26 @@ export default function LifeInAmerica({ videos, onWatchVideo }: LifeInAmericaPro
         {filteredVideos.length === 0 && (
           <div className="text-center py-20 glass-panel rounded-3xl border border-white/10">
             <Sparkles className="w-12 h-12 text-[#E63946] mx-auto mb-4 animate-pulse" />
-            <h3 className="text-xl font-heading font-bold text-white mb-2">No Stories Found</h3>
+            <h3 className="text-xl font-heading font-bold text-white mb-2">
+              {videos.length === 0 ? "Stories Coming Soon" : "No Stories Found"}
+            </h3>
             <p className="text-[#B5B5B5] text-sm max-w-md mx-auto">
-              We couldn&apos;t find any documentaries matching your query &ldquo;{searchQuery}&rdquo;. Try clearing filters or searching for another topic.
+              {videos.length === 0
+                ? "New documentaries and daily vlogs from the Life in America archive will appear here shortly."
+                : `We couldn't find any documentaries matching "${searchQuery || selectedCategory}". Try clearing filters or searching for another topic.`}
             </p>
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedCategory("All");
-                setSearchQuery("");
-              }}
-              className="mt-6 px-6 py-2.5 rounded-full bg-[#E63946] text-white text-sm font-semibold shadow-lg hover:bg-[#d02c39] transition-colors"
-            >
-              Reset Filters
-            </button>
+            {videos.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCategory("All");
+                  setSearchQuery("");
+                }}
+                className="mt-6 px-6 py-2.5 rounded-full bg-[#E63946] text-white text-sm font-semibold shadow-lg hover:bg-[#d02c39] transition-colors"
+              >
+                Reset Filters
+              </button>
+            )}
           </div>
         )}
       </div>

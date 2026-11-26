@@ -5,6 +5,7 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { Play, Calendar, MapPin, Mic, ArrowUpRight } from "lucide-react";
 import { SpeechItem } from "../types";
+import { isOptimizableImageSrc } from "../lib/youtube";
 
 interface SpeechesProps {
   speeches: SpeechItem[];
@@ -40,6 +41,15 @@ export default function Speeches({ speeches, onWatchSpeech }: SpeechesProps) {
         </div>
 
         {/* Magazine Editorial Layout */}
+        {speeches.length === 0 ? (
+          <div className="text-center py-16 glass-panel rounded-3xl border border-white/10">
+            <Mic className="w-10 h-10 text-[#4CC9F0] mx-auto mb-3 opacity-70" />
+            <p className="text-white font-heading font-bold text-lg">Upcoming Keynotes</p>
+            <p className="text-sm text-[#808080] mt-1">
+              New conference talks and panels will be published soon.
+            </p>
+          </div>
+        ) : (
         <div className="space-y-12">
           {speeches.map((speech, idx) => (
             <motion.div
@@ -57,6 +67,7 @@ export default function Speeches({ speeches, onWatchSpeech }: SpeechesProps) {
                   src={speech.thumbnailUrl}
                   alt={speech.title}
                   fill
+                  unoptimized={!isOptimizableImageSrc(speech.thumbnailUrl)}
                   sizes="(max-width: 1024px) 100vw, 58vw"
                   className="object-cover group-hover:scale-105 transition-transform duration-700 contrast-105"
                 />
@@ -113,6 +124,7 @@ export default function Speeches({ speeches, onWatchSpeech }: SpeechesProps) {
             </motion.div>
           ))}
         </div>
+        )}
       </div>
     </section>
   );

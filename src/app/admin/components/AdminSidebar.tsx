@@ -6,6 +6,9 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   Film,
+  Mic,
+  Mail,
+  Settings,
   LogOut,
   Menu,
   X,
@@ -17,11 +20,15 @@ import clsx from "clsx";
 const NAV = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard, exact: true },
   { label: "Documents", href: "/admin/documents", icon: Film, exact: false },
+  { label: "Speeches", href: "/admin/speeches", icon: Mic, exact: false },
+  { label: "Messages", href: "/admin/messages", icon: Mail, exact: false },
+  { label: "Settings", href: "/admin/settings", icon: Settings, exact: false },
 ];
 
 interface SidebarContentProps {
   pathname: string;
   username: string;
+  unreadCount: number;
   onNavigate: () => void;
   onLogout: () => void;
   loggingOut: boolean;
@@ -30,6 +37,7 @@ interface SidebarContentProps {
 function SidebarContent({
   pathname,
   username,
+  unreadCount,
   onNavigate,
   onLogout,
   loggingOut,
@@ -64,6 +72,8 @@ function SidebarContent({
       <nav className="flex-1 py-4 px-3 space-y-1">
         {NAV.map(({ label, href, icon: Icon, exact }) => {
           const active = isActive(href, exact);
+          const showBadge = href === "/admin/messages" && unreadCount > 0;
+
           return (
             <Link
               key={href}
@@ -78,7 +88,17 @@ function SidebarContent({
             >
               <Icon className="w-4 h-4 shrink-0" />
               <span className="flex-1">{label}</span>
-              {active && <ChevronRight className="w-3.5 h-3.5 opacity-60" />}
+              {showBadge && (
+                <span
+                  className={clsx(
+                    "px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold",
+                    active ? "bg-white/20 text-white" : "bg-[#4CC9F0]/20 text-[#4CC9F0]"
+                  )}
+                >
+                  {unreadCount}
+                </span>
+              )}
+              {active && !showBadge && <ChevronRight className="w-3.5 h-3.5 opacity-60" />}
             </Link>
           );
         })}
@@ -114,9 +134,13 @@ function SidebarContent({
 
 interface AdminSidebarProps {
   username: string;
+  unreadCount?: number;
 }
 
-export default function AdminSidebar({ username }: AdminSidebarProps) {
+export default function AdminSidebar({
+  username,
+  unreadCount = 0,
+}: AdminSidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -133,6 +157,7 @@ export default function AdminSidebar({ username }: AdminSidebarProps) {
   const sharedProps: SidebarContentProps = {
     pathname,
     username,
+    unreadCount,
     onNavigate: () => setOpen(false),
     onLogout: handleLogout,
     loggingOut,
@@ -148,6 +173,11 @@ export default function AdminSidebar({ username }: AdminSidebarProps) {
         >
           <ShieldCheck className="w-4 h-4 text-[#E63946]" />
           <span>Admin</span>
+          {unreadCount > 0 && (
+            <span className="px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#4CC9F0]/20 text-[#4CC9F0]">
+              {unreadCount}
+            </span>
+          )}
         </Link>
         <button
           type="button"
@@ -181,9 +211,6 @@ export default function AdminSidebar({ username }: AdminSidebarProps) {
       <aside className="hidden md:flex flex-col w-56 shrink-0 bg-[#0D0D0D] border-r border-white/8 min-h-screen sticky top-0">
         <SidebarContent {...sharedProps} />
       </aside>
-
-      {/* Mobile top-bar spacer */}
-      <div className="md:hidden h-14 shrink-0 w-full" />
     </>
   );
 }

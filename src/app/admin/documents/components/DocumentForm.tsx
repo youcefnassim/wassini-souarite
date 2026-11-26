@@ -80,7 +80,10 @@ export default function DocumentForm({ mode, document: doc }: DocumentFormProps)
         setError(data.error ?? "Something went wrong.");
       } else {
         setSuccess(mode === "create" ? "Document created!" : "Changes saved!");
-        setTimeout(() => router.push("/admin/documents"), 800);
+        setTimeout(() => {
+          router.push("/admin/documents");
+          router.refresh();
+        }, 700);
       }
     } catch {
       setError("Network error – please try again.");
@@ -132,7 +135,7 @@ export default function DocumentForm({ mode, document: doc }: DocumentFormProps)
       {/* Video URL */}
       <div>
         <label htmlFor="videoUrl" className={LABEL_CLASS}>
-          Video URL * <span className="normal-case text-[#4CC9F0]">(YouTube link or embed)</span>
+          Video URL * <span className="normal-case text-[#4CC9F0]">(YouTube, Vimeo, Facebook or MP4)</span>
         </label>
         <input
           id="videoUrl"
@@ -140,11 +143,11 @@ export default function DocumentForm({ mode, document: doc }: DocumentFormProps)
           required
           value={form.videoUrl}
           onChange={(e) => set("videoUrl", e.target.value)}
-          placeholder="https://youtu.be/VIDEO_ID or https://youtube.com/watch?v=..."
+          placeholder="https://youtu.be/VIDEO_ID or https://vimeo.com/..."
           className={FIELD_CLASS}
         />
         <p className="text-[10px] text-[#555] mt-1 flex items-center gap-1">
-          <Info className="w-3 h-3 inline" /> YouTube share links are auto-converted to embeds and thumbnail is auto-filled.
+          <Info className="w-3 h-3 inline" /> YouTube, Vimeo &amp; Facebook share links auto-convert to embeds; YouTube thumbnail auto-fills.
         </p>
       </div>
 

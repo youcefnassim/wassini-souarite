@@ -5,6 +5,7 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { Play, ChevronLeft, ChevronRight, Flame, Star, TrendingUp, Eye } from "lucide-react";
 import { VideoItem } from "../types";
+import { isOptimizableImageSrc } from "../lib/youtube";
 
 interface HighlightsProps {
   videos: VideoItem[];
@@ -111,6 +112,7 @@ export default function Highlights({ videos, onWatchVideo }: HighlightsProps) {
                   src={video.thumbnailUrl}
                   alt={video.title}
                   fill
+                  unoptimized={!isOptimizableImageSrc(video.thumbnailUrl)}
                   sizes="(max-width: 640px) 300px, (max-width: 768px) 420px, 480px"
                   className="object-cover group-hover:scale-105 transition-transform duration-700 contrast-105"
                 />

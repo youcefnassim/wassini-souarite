@@ -5,10 +5,11 @@ import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Play, Sparkles, Eye, Calendar } from "lucide-react";
 import { VideoItem } from "../types";
-import { MASONRY_VIDEOS } from "../data/mockData";
+import { isOptimizableImageSrc } from "../lib/youtube";
 
 interface VideoModalProps {
   video: VideoItem | null;
+  allVideos: VideoItem[];
   onClose: () => void;
   onSelectVideo: (video: VideoItem) => void;
 }
@@ -18,7 +19,12 @@ function buildEmbedUrl(rawUrl: string): string {
   return `${rawUrl}${separator}autoplay=1&rel=0`;
 }
 
-export default function VideoModal({ video, onClose, onSelectVideo }: VideoModalProps) {
+export default function VideoModal({
+  video,
+  allVideos,
+  onClose,
+  onSelectVideo,
+}: VideoModalProps) {
   // Prevent body scroll when modal is open
   useEffect(() => {
     if (!video) return;
@@ -42,14 +48,18 @@ export default function VideoModal({ video, onClose, onSelectVideo }: VideoModal
   // Prefer same-category videos, then fall back to remaining archive videos
   const relatedVideos = useMemo(() => {
     if (!video) return [];
-    const others = MASONRY_VIDEOS.filter((v) => v.id !== video.id);
+    const others = allVideos.filter((v) => v.id !== video.id);
     const sameCategory = others.filter((v) => v.category === video.category);
     const differentCategory = others.filter((v) => v.category !== video.category);
     return [...sameCategory, ...differentCategory].slice(0, 3);
-  }, [video]);
+  }, [video, allVideos]);
 
   const renderPlayer = (current: VideoItem) => {
-    if (current.platform === "YouTube" || current.platform === "Vimeo" || current.platform === "Facebook") {
+    if (
+      current.platform === "YouTube" ||
+      current.platform === "Vimeo" ||
+      current.platform === "Facebook"
+    ) {
       return (
         <iframe
           src={buildEmbedUrl(current.videoUrl)}
@@ -147,46 +157,49 @@ export default function VideoModal({ video, onClose, onSelectVideo }: VideoModal
             </div>
 
             {/* Suggested Related Videos Section */}
-            <div className="w-full mb-12">
-              <h3 className="text-xl sm:text-2xl font-bold font-heading text-white mb-6 flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-[#4CC9F0]" />
-                <span>Suggested Related Documentaries</span>
-              </h3>
+            {relatedVideos.length > 0 && (
+              <div className="w-full mb-12">
+                <h3 className="text-xl sm:text-2xl font-bold font-heading text-white mb-6 flex items-center gap-2">
+                  <Sparkles className="w-5 h-5 text-[#4CC9F0]" />
+                  <span>Suggested Related Documentaries</span>
+                </h3>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {relatedVideos.map((rel) => (
-                  <div
-                    key={rel.id}
-                    onClick={() => onSelectVideo(rel)}
-                    className="group cursor-pointer glass-card rounded-2xl overflow-hidden border border-white/10 hover:border-[#E63946]/50 p-4 bg-[#111111]"
-                  >
-                    <div className="relative aspect-[16/9] w-full rounded-xl overflow-hidden mb-3 bg-black">
-                      <Image
-                        src={rel.thumbnailUrl}
-                        alt={rel.title}
-                        fill
-                        sizes="(max-width: 768px) 100vw, 33vw"
-                        className="object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                      <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors flex items-center justify-center">
-                        <div className="w-10 h-10 rounded-full bg-[#E63946] text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                          <Play className="w-4 h-4 fill-white translate-x-0.5" />
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {relatedVideos.map((rel) => (
+                    <div
+                      key={rel.id}
+                      onClick={() => onSelectVideo(rel)}
+                      className="group cursor-pointer glass-card rounded-2xl overflow-hidden border border-white/10 hover:border-[#E63946]/50 p-4 bg-[#111111]"
+                    >
+                      <div className="relative aspect-[16/9] w-full rounded-xl overflow-hidden mb-3 bg-black">
+                        <Image
+                          src={rel.thumbnailUrl}
+                          alt={rel.title}
+                          fill
+                          unoptimized={!isOptimizableImageSrc(rel.thumbnailUrl)}
+                          sizes="(max-width: 768px) 100vw, 33vw"
+                          className="object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                        <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors flex items-center justify-center">
+                          <div className="w-10 h-10 rounded-full bg-[#E63946] text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                            <Play className="w-4 h-4 fill-white translate-x-0.5" />
+                          </div>
                         </div>
+                        <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-black/80 text-[10px] font-mono text-white">
+                          {rel.duration}
+                        </span>
                       </div>
-                      <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-black/80 text-[10px] font-mono text-white">
-                        {rel.duration}
+                      <span className="text-[10px] text-[#4CC9F0] font-mono uppercase font-bold">
+                        {rel.category}
                       </span>
+                      <h4 className="text-sm font-bold font-heading text-white group-hover:text-[#E63946] transition-colors line-clamp-2 mt-1">
+                        {rel.title}
+                      </h4>
                     </div>
-                    <span className="text-[10px] text-[#4CC9F0] font-mono uppercase font-bold">
-                      {rel.category}
-                    </span>
-                    <h4 className="text-sm font-bold font-heading text-white group-hover:text-[#E63946] transition-colors line-clamp-2 mt-1">
-                      {rel.title}
-                    </h4>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </motion.div>
       )}

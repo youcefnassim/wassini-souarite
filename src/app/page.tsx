@@ -1,10 +1,19 @@
-import { getDocuments } from "../lib/store";
+import { getDocuments, getSpeeches } from "../lib/store";
 import PortfolioShell from "../components/PortfolioShell";
 
-// Revalidate every 60 s so new documents appear without a full redeploy
+// Revalidate every 60 s so new documents/speeches appear without a full redeploy
 export const revalidate = 60;
 
 export default async function HomePage() {
-  const liveDocuments = await getDocuments();
-  return <PortfolioShell liveDocuments={liveDocuments} />;
+  const [liveDocuments, liveSpeeches] = await Promise.all([
+    getDocuments(),
+    getSpeeches(),
+  ]);
+
+  return (
+    <PortfolioShell
+      liveDocuments={liveDocuments}
+      liveSpeeches={liveSpeeches}
+    />
+  );
 }

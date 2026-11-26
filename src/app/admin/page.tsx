@@ -1,11 +1,17 @@
-import { getDocuments, getStorageMode } from "../../lib/store";
+import { getDocuments, getMessages, getSpeeches, getStorageMode } from "../../lib/store";
 import { isJwtSecretConfigured } from "../../lib/auth";
-import { Film, ExternalLink, AlertTriangle } from "lucide-react";
+import { Film, Mic, Mail, ExternalLink, AlertTriangle } from "lucide-react";
 import Link from "next/link";
 
 export default async function AdminDashboardPage() {
-  const docs = await getDocuments();
+  const [docs, speeches, messages] = await Promise.all([
+    getDocuments(),
+    getSpeeches(),
+    getMessages(),
+  ]);
+
   const featured = docs.filter((d) => d.isFeatured).length;
+  const unread = messages.filter((m) => !m.read).length;
   const storageMode = getStorageMode();
   const hasJwtSecret = isJwtSecretConfigured();
 
@@ -41,14 +47,14 @@ export default async function AdminDashboardPage() {
       )}
 
       {/* Stats row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         <div className="bg-[#111111] border border-white/8 rounded-2xl p-6">
           <div className="flex items-center gap-3 mb-3">
             <div className="w-9 h-9 rounded-xl bg-[#E63946]/15 flex items-center justify-center">
               <Film className="w-4 h-4 text-[#E63946]" />
             </div>
             <span className="text-xs font-mono uppercase tracking-wider text-[#808080]">
-              Total Documents
+              Documents
             </span>
           </div>
           <p className="text-4xl font-extrabold font-heading text-white">{docs.length}</p>
@@ -65,7 +71,35 @@ export default async function AdminDashboardPage() {
             </span>
           </div>
           <p className="text-4xl font-extrabold font-heading text-white">{featured}</p>
-          <p className="text-xs text-[#555] mt-1">pinned as featured</p>
+          <p className="text-xs text-[#555] mt-1">pinned to highlights</p>
+        </div>
+
+        <div className="bg-[#111111] border border-white/8 rounded-2xl p-6">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-9 h-9 rounded-xl bg-[#E63946]/15 flex items-center justify-center">
+              <Mic className="w-4 h-4 text-[#E63946]" />
+            </div>
+            <span className="text-xs font-mono uppercase tracking-wider text-[#808080]">
+              Speeches
+            </span>
+          </div>
+          <p className="text-4xl font-extrabold font-heading text-white">{speeches.length}</p>
+          <p className="text-xs text-[#555] mt-1">keynotes &amp; panels</p>
+        </div>
+
+        <div className="bg-[#111111] border border-white/8 rounded-2xl p-6">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-9 h-9 rounded-xl bg-[#4CC9F0]/15 flex items-center justify-center">
+              <Mail className="w-4 h-4 text-[#4CC9F0]" />
+            </div>
+            <span className="text-xs font-mono uppercase tracking-wider text-[#808080]">
+              Messages
+            </span>
+          </div>
+          <p className="text-4xl font-extrabold font-heading text-white">{unread}</p>
+          <p className="text-xs text-[#555] mt-1">
+            unread ({messages.length} total)
+          </p>
         </div>
       </div>
 
@@ -81,10 +115,18 @@ export default async function AdminDashboardPage() {
             Add Document
           </Link>
           <Link
-            href="/admin/documents"
+            href="/admin/speeches/new"
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-white text-sm font-medium border border-white/10 transition-all"
           >
-            Manage Documents
+            <Mic className="w-4 h-4 text-[#4CC9F0]" />
+            Add Speech
+          </Link>
+          <Link
+            href="/admin/messages"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-white text-sm font-medium border border-white/10 transition-all"
+          >
+            <Mail className="w-4 h-4" />
+            Inbox {unread > 0 ? `(${unread})` : ""}
           </Link>
           <a
             href="/"

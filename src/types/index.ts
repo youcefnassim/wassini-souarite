@@ -43,3 +43,14 @@ export interface SocialLink {
   followers: string;
   color: string;
 }
+
+export interface ContactMessage {
+  id: string;
+  name: string;
+  email: string;
+  company: string;
+  subject: string;
+  message: string;
+  createdAt: string;
+  read: boolean;
+}
